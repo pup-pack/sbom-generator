@@ -1,0 +1,101 @@
+# ============================================================
+# .github/workflows/sbom.yml (CUSTOM)
+# ============================================================
+# Updated: 2026-12-30
+#
+# REQ: Generate Software Bills of Materials (SBOMs), which
+#      inventory software components and dependencies.
+#
+# WHY: Support dependency visibility, supply-chain security,
+#      provenance, and reproducibility.
+# WHY: Test this action by running it in its own repository.
+#
+# Generate both common machine-readable formats:
+# - SPDX JSON: aligns with GitHub's native dependency-graph/SBOM ecosystem.
+# - CycloneDX JSON: widely used by vulnerability-management and
+#   software-supply-chain security tooling.
+#
+# OBS: SBOMs are workflow artifacts rather than committed files.
+# This avoids repository churn while preserving an SBOM for each
+# workflow execution.
+#
+# The SPDX SBOM is also submitted to GitHub's Dependency Graph so
+# GitHub can associate the detected dependencies with this repository.
+#
+# HOW: Find four JSON files in the workflow run's Artifacts section:
+#      two SBOMs and a generator record for each.
+#
+# OBS: SBOMs inventory components. Vulnerability detection and
+#      exploitability assessment are separate analyses.
+#
+# REQ: Adding CUSTOM to the filename line above protects this file
+#      from being overwritten during pupdates
+#      (https://github.com/pup-pack/pup-up).
+# ============================================================
+
+# ============================================================
+# === ACTIONS TAB NAME FOR THIS WORKFLOW ===
+# ============================================================
+
+name: SBOM
+
+# ============================================================
+# === TRIGGER ON ===
+# ============================================================
+
+on:
+  push:
+    branches: [main] # WHY: Refresh SBOM metadata after changes reach main.
+  workflow_dispatch: # WHY: Allow manual generation from the Actions tab.
+
+# ============================================================
+# === PERMISSIONS/CONCURRENCY/ENVIRONMENT ===
+# ============================================================
+
+# REQ: Dependency submission requires repository write permission.
+# WHY: The SPDX step submits its dependency snapshot to GitHub's
+# Dependency Graph. No secrets or broader repository permissions are needed.
+permissions:
+  contents: write
+
+concurrency:
+  group: sbom-${{ github.ref }}
+  cancel-in-progress: true
+  # WHY: Cancel a running action when new code is pushed to the same branch.
+
+# ============================================================
+# === JOBS ===
+# ============================================================
+
+jobs:
+
+  # ============================================================
+  # === JOB: SBOM ===
+  # ============================================================
+
+  sbom:
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # ============================================================
+      # === STEPS: ASSEMBLE ===
+      # ============================================================
+
+      - name: A1) Checkout repository code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # WHY: Subsequent steps do not need Git credentials.
+        # WHY: Required to run the action from this repository.
+
+      # ============================================================
+      # === STEPS: BUILD AND PUBLISH SBOMS ===
+      # ============================================================
+
+      # WHY: Run the version of the action in this repository.
+      # REQ: Keep ".github/" in the comment on the uses line.
+      #      gha-tools stops with an error on ./ but skips lines that mention .github/
+      # OBS: GitHub recommends $/ instead of ./ for actions in the same repository.
+      #      Use ./ because actionlint does not accept $/ yet.
+      - name: B1) Run PUP SBOM Generator
+        uses: ./ # zizmor: ignore[self-repository] See .github/ note above.

@@ -1,0 +1,49 @@
+# ============================================================
+# CITATION.cff (How to cite this project)
+# ============================================================
+# REQ: Professional open projects SHOULD include this file.
+# USAGE: See https://citation-file-format.github.io/ for details.
+# check with:
+# uvx cffconvert --validate
+
+cff-version: "1.2.0"
+message: "If using this project, please cite it as described in CITATION.cff."
+type: software
+
+title: "sbom-generator"
+version: "0.1.0"
+date-released: "2026-12-30"
+
+authors:
+  - family-names: Case
+    given-names: Denise M.
+    orcid: "https://orcid.org/0000-0001-6165-7389"
+    affiliation: "Northwest Missouri State University, School of Computer Science and Information Systems, Maryville, MO, USA"
+
+repository-code: "https://github.com/pup-pack/sbom-generator"
+url: "https://github.com/pup-pack/sbom-generator"
+
+license: MIT
+
+abstract: >
+  PUP SBOM Generator is a GitHub Action that generates Software Bills of
+  Materials (SBOMs) for a repository in SPDX JSON and CycloneDX JSON formats.
+  It combines the StepSecurity SBOM Action, which runs Syft, with an
+  opinionated, maintained configuration, and records the generator version
+  and digest for each document.
+  PUP SBOM Generator is part of PUP Pack (Professional Upkeep of Projects).
+
+keywords:
+  - sbom-generator
+  - sbom
+  - software-bill-of-materials
+  - spdx
+  - cyclonedx
+  - syft
+  - github-actions
+  - composite-action
+  - ci-cd
+  - supply-chain-security
+  - repository-maintenance
+  - developer-tools
+  - pup-pack
